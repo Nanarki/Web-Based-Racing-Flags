@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pro Marshal Panel v7</title>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --yellow: #ffff00;
+            --red: #ff0000;
+            --green: #00ff00;
+            --blue: #0000ff;
+            --white: #ffffff;
+            --orange: #ff6600;
+            --purple: #800080;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100dvh;
+            font-family: 'Arial Black', sans-serif;
+            background-color: #111;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Menu Grid */
+        #menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 6px;
+            padding: 8px;
+            height: 100dvh;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+
+        @media (orientation: landscape) {
+            #menu {
+                grid-template-columns: repeat(9, 1fr);
+                grid-template-rows: repeat(2, 1fr);
+                overflow-y: hidden;
+            }
+        }
+
+        .flag-btn {
+            border: none; border-radius: 6px;
+            font-weight: 900; font-size: 0.7rem;
+            cursor: pointer; text-transform: uppercase;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.6);
+        }
+        .flag-btn:active { transform: scale(0.95); }
+
+        /* Button Colors */
+        .btn-green  { background: var(--green); color: black; }
+        .btn-yellow { background: var(--yellow); color: black; }
+        .btn-red    { background: var(--red); color: white; }
+        .btn-blue   { background: var(--blue); color: white; }
+        .btn-white  { background: var(--white); color: black; }
+        .btn-vsc, .btn-fcy, .btn-sc, .btn-sz, .btn-ns { background: black; color: var(--yellow); border: 2px solid var(--yellow); }
+        .btn-pit    { background: black; color: var(--red); border: 2px solid var(--red); }
+        .btn-checkered { background: white; color: black; border: 2px solid black; }
+        .btn-meatball { background: black; color: var(--orange); border: 2px solid var(--orange); }
+        .btn-warning { background: linear-gradient(135deg, #fff 50%, #000 50.5%); color: #ff0000; }
+        .btn-code60 { background: linear-gradient(135deg, var(--purple) 45%, #fff 45%, #fff 55%, var(--purple) 55%); color: white; border: 1px solid white; }
+        .btn-blue-strobe { background: repeating-linear-gradient(45deg, var(--blue), var(--blue) 10px, #fff 10px, #fff 20px); color: black; }
+        .btn-slippery { background: repeating-linear-gradient(to right, var(--red), var(--red) 15px, var(--yellow) 15px, var(--yellow) 30px); color: black; text-shadow: 0 0 5px white; }
+        .btn-double-yellow { background: linear-gradient(-45deg, var(--yellow) 50%, #000 50.5%); color: white; }
+
+        /* Fullscreen Display */
+        #display {
+            display: none;
+            width: 100vw; height: 100dvh;
+            position: fixed; top: 0; left: 0;
+            z-index: 100; cursor: pointer;
+            background-color: #000;
+        }
+
+        #display-content {
+            width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 25vw; font-weight: 900;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Animations */
+        @keyframes flash-std { 0%, 49% { background-color: var(--c); } 50%, 100% { background-color: black; } }
+        @keyframes flash-strobe { 0%, 20% { background-color: var(--blue); } 21%, 40% { background-color: white; } 41%, 100% { background-color: black; } }
+        @keyframes flash-status-y { 0%, 49% { outline: 10vh solid var(--yellow); color: var(--yellow); } 50%, 100% { outline: 10vh solid black; color: black; } }
+        @keyframes x-f { 0%, 49% { opacity: 1; outline: 10vh solid var(--red); } 50%, 100% { opacity: 0; outline: 10vh solid black; } }
+
+        .anim-status-y { animation: flash-status-y 1s infinite; outline-offset: -10vh; }
+        .anim-strobe { animation: flash-strobe 0.3s infinite; }
+
+        /* Flag Patterns */
+        .tri { position: absolute; width: 100%; height: 100%; }
+        .tri-tl { clip-path: polygon(0 0, 100% 0, 0 100%); animation: dy-a 0.4s infinite; }
+        .tri-br { clip-path: polygon(100% 0, 100% 100%, 0 100%); animation: dy-b 0.4s infinite; }
+        @keyframes dy-a { 0%, 49% { background-color: var(--yellow); } 50%, 100% { background-color: black; } }
+        @keyframes dy-b { 0%, 49% { background-color: black; } 50%, 100% { background-color: var(--yellow); } }
+
+        /* Code 60 Diagonal Pattern */
+        .c60-bg { 
+            width: 100%; height: 100%; background-color: var(--purple);
+            background-image: linear-gradient(135deg, transparent 46%, white 46%, white 54%, transparent 54%);
+            display: flex; justify-content: center; align-items: center;
+        }
+        .c60-text { font-size: 35vh; color: white; text-shadow: 4px 4px 10px rgba(0,0,0,0.5); }
+
+        /* NS Pattern (Non-flashing) */
+        .ns-static { outline: 10vh solid var(--yellow); outline-offset: -10vh; color: var(--yellow); background: black; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+
+        .red-x { position: relative; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; animation: x-f 1s infinite; }
+        .x-bar { position: absolute; background: var(--red); width: 120%; height: 6vh; }
+        .x1 { transform: rotate(45deg); } .x2 { transform: rotate(-45deg); }
+
+        .slippery-pattern { background: repeating-linear-gradient(to right, var(--red), var(--red) 12.5%, var(--yellow) 12.5%, var(--yellow) 25%); width: 100%; height: 100%; }
+        .checkered-pattern {
+            background-color: #fff;
+            background-image: linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), 
+                              linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000);
+            background-size: 14vh 14vh; background-position: 0 0, 7vh 7vh; width: 100%; height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="menu">
+        <button class="flag-btn btn-green" onclick="showFlag('green')">Green</button>
+        <button class="flag-btn btn-yellow" onclick="showFlag('yellow')">Yellow</button>
+        <button class="flag-btn btn-double-yellow" onclick="showFlag('double')">Double Yellow</button>
+        <button class="flag-btn btn-red" onclick="showFlag('red')">Red</button>
+        <button class="flag-btn btn-vsc" onclick="showFlag('vsc')">VSC</button>
+        <button class="flag-btn btn-fcy" onclick="showFlag('fcy')">FCY</button>
+        <button class="flag-btn btn-sc" onclick="showFlag('sc')">SC</button>
+        <button class="flag-btn btn-sz" onclick="showFlag('sz')">Slow Zone</button>
+        <button class="flag-btn btn-ns" onclick="showFlag('ns')">Next Slow</button>
+        
+        <button class="flag-btn btn-code60" onclick="showFlag('code60')">Code 60</button>
+        <button class="flag-btn btn-pit" onclick="showFlag('pit')">Pit Closed</button>
+        <button class="flag-btn btn-meatball" onclick="showFlag('meatball')">Meatball</button>
+        <button class="flag-btn btn-warning" onclick="showFlag('warning')">B&W Warn</button>
+        <button class="flag-btn btn-checkered" onclick="showFlag('finish')">Finish</button>
+        <button class="flag-btn btn-slippery" onclick="showFlag('oil')">Slippery</button>
+        <button class="flag-btn btn-blue" onclick="showFlag('blue')">Blue</button>
+        <button class="flag-btn btn-blue-strobe" onclick="showFlag('strobe')">Blue Pulse</button>
+        <button class="flag-btn btn-white" onclick="showFlag('white')">White</button>
+    </div>
+
+    <div id="display" onclick="hideFlag()">
+        <div id="display-content"></div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        const content = document.getElementById('display-content');
+        const menu = document.getElementById('menu');
+
+        function showFlag(type) {
+            display.style.display = 'block';
+            menu.style.display = 'none';
+            content.innerHTML = ''; content.className = '';
+            content.style.cssText = ''; content.innerText = '';
+
+            if (type === 'double') {
+                content.innerHTML = '<div class="tri tri-tl"></div><div class="tri tri-br"></div>';
+            } else if (type === 'code60') {
+                content.innerHTML = '<div class="c60-bg"><div class="c60-text">60</div></div>';
+            } else if (type === 'ns') {
+                content.innerHTML = '<div class="ns-static">NS</div>';
+            } else if (type === 'sz') {
+                content.classList.add('anim-status-y');
+                content.innerText = 'SZ';
+            } else if (type === 'strobe') {
+                content.classList.add('anim-strobe');
+            } else if (type === 'pit') {
+                content.style.outlineOffset = '-10vh';
+                content.innerHTML = '<div class="red-x"><div class="x-bar x1"></div><div class="x-bar x2"></div></div>';
+            } else if (['vsc', 'fcy', 'sc'].includes(type)) {
+                content.classList.add('anim-status-y');
+                content.innerText = type.toUpperCase();
+            } else if (type === 'meatball') {
+                content.innerHTML = '<div style="width:60vh; height:60vh; background:var(--orange); border-radius:50%;"></div>';
+            } else if (type === 'warning') {
+                content.innerHTML = '<div class="tri" style="background:#fff; clip-path:polygon(0 0, 100% 0, 0 100%);"></div><div class="tri" style="background:#000; clip-path:polygon(100% 0, 100% 100%, 0 100%);"></div>';
+            } else if (type === 'finish') {
+                content.innerHTML = '<div class="checkered-pattern"></div>';
+            } else if (type === 'oil') {
+                content.innerHTML = '<div class="slippery-pattern"></div>';
+            } else if (type === 'green') {
+                content.style.backgroundColor = 'var(--green)';
+            } else {
+                content.style.animation = 'flash-std 0.5s infinite';
+                content.style.setProperty('--c', `var(--${type})`);
+            }
+        }
+
+        function hideFlag() {
+            display.style.display = 'none';
+            menu.style.display = 'grid';
+        }
+    </script>
+</body>
+</html>
